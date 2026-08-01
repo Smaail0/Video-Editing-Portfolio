@@ -6,7 +6,7 @@ const films = [
     index: "01",
     title: "Make the product click.",
     note: "Product motion · 9:16",
-    poster: "https://vumbnail.com/1214811165:ba1314fada.jpg?v=20260801",
+    poster: "./saas-01.avif",
     tone: "paper",
     format: "portrait",
     group: "saas",
@@ -18,7 +18,7 @@ const films = [
     index: "02",
     title: "Clarity, in motion.",
     note: "Product motion · 9:16",
-    poster: "https://vumbnail.com/1214811013:02646df5ec.jpg?v=20260801",
+    poster: "./saas-02.avif",
     tone: "blue",
     format: "portrait",
     group: "saas",
@@ -30,7 +30,7 @@ const films = [
     index: "01",
     title: "Stop the scroll.",
     note: "Social motion · 9:16",
-    poster: "https://vumbnail.com/1214811243:8ea52e3329.jpg?v=20260801",
+    poster: "./reel-01.avif",
     tone: "ink",
     format: "portrait",
     group: "social",
@@ -42,7 +42,7 @@ const films = [
     index: "02",
     title: "Stay for the story.",
     note: "Social motion · 9:16",
-    poster: "https://vumbnail.com/1214811210:013ec4c136.jpg?v=20260801",
+    poster: "./reel-02.avif",
     tone: "paper",
     format: "portrait",
     group: "social",
@@ -96,7 +96,7 @@ function filmCard(film) {
       <button class="film-card__button" type="button" data-film-id="${film.id}" aria-label="Play ${film.category} film ${film.index}: ${film.title}">
         <span class="film-card__art" aria-hidden="true">
           <span class="film-card__fallback"><span>( ${film.index} )</span><b>${film.category}</b></span>
-          <img src="${film.poster}" alt="" loading="lazy" decoding="async" />
+          <img src="${film.poster}" alt="" width="1500" height="2667" loading="lazy" decoding="async" />
           <span class="film-card__veil"></span>
           <span class="play-chip"><span>Play film</span><i><span class="play-triangle"></span></i></span>
         </span>
