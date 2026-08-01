@@ -98,7 +98,7 @@ function filmCard(film) {
           <span class="film-card__fallback"><span>( ${film.index} )</span><b>${film.category}</b></span>
           <img src="${film.poster}" alt="" loading="lazy" decoding="async" />
           <span class="film-card__veil"></span>
-          <span class="play-chip"><span>Play film</span><i>▶</i></span>
+          <span class="play-chip"><span>Play film</span><i><span class="play-triangle"></span></i></span>
         </span>
         <span class="film-card__meta"><span>${film.category} <em>/ ${film.index}</em></span><span>${film.note}</span></span>
         <span class="film-card__title">${film.title}</span>
