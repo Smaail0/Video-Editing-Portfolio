@@ -16,6 +16,10 @@
   <link rel="preload" href="/assets/img/paper.jpg" as="image">
   <link rel="preload" href="/assets/models/desk.glb" as="fetch" crossorigin>
   <link rel="modulepreload" href="/vendor/three.js">
+  <link rel="preload" href="/assets/bake/tape.webp" as="image" media="(max-width:820px),(pointer:coarse)">
+  <link rel="preload" href="/assets/bake/key-play.webp" as="image" media="(max-width:820px),(pointer:coarse)">
+  <link rel="preload" href="/assets/bake/key-s.webp" as="image" media="(max-width:820px),(pointer:coarse)">
+  <link rel="preload" href="/assets/bake/key-curve.webp" as="image" media="(max-width:820px),(pointer:coarse)">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/js/main.js"></script>
 </head>
@@ -63,8 +67,8 @@
         <ul class="tags rack__tags"></ul>
         <div class="rack__go">
           <button class="pill pill--blue rack__watch">Watch the film</button>
-          <button class="pill" data-step="-1" aria-label="Previous tape">←</button>
-          <button class="pill" data-step="1" aria-label="Next tape">→</button>
+          <button class="pill" data-step="-1" aria-label="Previous tape"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M10 6l-6 6 6 6"/></svg></button>
+          <button class="pill" data-step="1" aria-label="Next tape"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
         </div>
       </div>
     </div>
@@ -91,7 +95,7 @@
       <figure class="print curve" id="curve">
         <div class="curve__box"><svg viewBox="-30 -50 360 320" role="img" aria-label="Easing curve with two handles you can drag"></svg></div>
         <div class="curve__side">
-          <div class="curve__track" data-at="track"></div>
+          <div class="curve__track" data-at="track"><i class="runner" aria-hidden="true"></i></div>
           <figcaption><b>The curve does the acting</b><span>Pull the handles and watch the key follow your graph.</span>
             <span class="swap"><button class="pill is-on" data-curve=".265,0,.012,1">Land</button><button class="pill" data-curve=".857,0,.12,1">Turn</button><button class="pill" data-curve=".333,0,.667,0">Launch</button><button class="pill" data-curve=".33,.33,.67,.67">Linear</button></span>
             <code class="curve__read"></code></figcaption>
