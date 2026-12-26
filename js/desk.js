@@ -53,7 +53,7 @@ export async function makeDesk(canvas, { still }) {
   const parts = {}; gltf.scene.traverse(o => { if (o.isMesh) { const [g, m] = (o.userData.part ? o.name : o.name).split("|"); (parts[o.userData.group || g] ||= []).push([o.userData.name || m || o.material.name, o.geometry, o.material.name]); } });
   const part = (name, pick) => { const g = new T.Group(); for (const [, geo, mn] of parts[name] || []) { const m = pick(mn); if (!m) continue; const x = new T.Mesh(geo, m); x.castShadow = x.receiveShadow = true; g.add(x); } return g; };
   const film = new T.PlaneGeometry(1.92, 1.08), texLoader = new T.TextureLoader();
-  const still_ = src => { const t = texLoader.load(src, () => { wake(400); wakeB(400); }); t.colorSpace = T.SRGBColorSpace; return t; };
+  const still_ = src => { let done; const ready = new Promise(r => done = r), t = texLoader.load(src, () => { done(); wake(400); wakeB(400); }, undefined, done); t.colorSpace = T.SRGBColorSpace; t.userData.ready = ready; return t; };
   function label(text, fill = "#0c0d12") {
     const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const x = c.getContext("2d"); x.fillStyle = fill; x.textBaseline = "middle";
     let s = 92; do x.font = `700 ${s -= 4}px Unbounded, sans-serif`; while (x.measureText(text).width > 1000); x.fillText(text, 6, 68);
@@ -181,7 +181,7 @@ export async function makeDesk(canvas, { still }) {
   }
 
   // ---- per frame
-  let last = now(), prog = 0, lead = 0, endA = 0, endB = 0, rackLead = 0;
+  let warm = 0, last = now(), prog = 0, lead = 0, endA = 0, endB = 0, rackLead = 0;
   const video = {}; // tape group -> video texture
   function setFilm(g, v) {
     const m = g.userData.film.material, u = g.userData, vt = v && (u.vt ||= Object.assign(new T.VideoTexture(v), { colorSpace: T.SRGBColorSpace })); u.want = v;
@@ -194,7 +194,7 @@ export async function makeDesk(canvas, { still }) {
   function frame() {
     requestAnimationFrame(frame);
     const t = now(), gap = t - last, dt = Math.min(.05, gap); last = t; let moved = false;
-    if (started && t - api.t0 < 4 && gap > .08) { api.t0 += gap - .02; if (writeAt !== null) writeAt += gap - .02; } // a slow first frame never eats the intro
+    if (started && warm++ < 4 && gap > .08) { api.t0 += gap - .02; if (writeAt !== null) writeAt += gap - .02; } // a slow first frame never eats the intro
     if (scrollY !== scrollYs) { scrollYs = scrollY; if (glide) { moved = anchor(); wakeB(60); } else wake(1200); }
     const ms = performance.now(); let filmA = false, filmB = false;
     if (glide) { // films run at 30, so a playing tape never costs more than that
@@ -304,7 +304,7 @@ export async function makeDesk(canvas, { still }) {
   addEventListener("pointerup", drop, true); addEventListener("pointercancel", drop, true);
 
   Object.defineProperties(api, Object.getOwnPropertyDescriptors({
-    start() { if (started) return; started = true; api.t0 = now(); writeAt = now() + (glide ? -.55 : .15); if (glide) prog = lead = clamp(scrollY / (at.reel.top + at.reel.h * .72)); // on phones everything is in place and the pen is already writing
+    start() { if (started) return; started = true; api.t0 = last = now(); writeAt = now() + (glide ? -.7 : .15); if (glide) prog = lead = clamp(scrollY / (at.reel.top + at.reel.h * .72)); // on phones everything is in place and the pen is already writing
       for (const v of [canvas, fly]) v?.classList.add("is-ready"); if (still) strokes.forEach(s => s.userData.set(1)); wake(glide ? 600 : 6000); wakeB(600); },
     rewrite() { writeAt = now(); penProp.dx = penProp.dy = 0; grips.forEach(f => f()); wake(5000); },
     key(n, s) { const u = keys[n]?.userData; if (u) { Object.assign(u, s); wake(500); } },
@@ -315,7 +315,8 @@ export async function makeDesk(canvas, { still }) {
   }));
   strokes.forEach(s => s.userData.set(0)); measure();
   new ResizeObserver(() => { clearTimeout(api.rt); api.rt = setTimeout(measure, 80); }).observe(document.body); addEventListener("resize", () => { clearTimeout(api.rt); api.rt = setTimeout(measure, 80); });
-  // build every shader before the first visible frame
+  // the first visible frame has its picture and every shader
+  await Promise.race([main.userData.poster.userData.ready, new Promise(r => setTimeout(r, 5000))]);
   look(A); S.environment = R.env; const ready = [R.compileAsync(S, cam)]; if (F) { S.environment = F.env; ready.push(F.compileAsync(main, cam, S), F.compileAsync(under, cam, S)); F.initTexture(main.userData.poster); } await Promise.all(ready);
   requestAnimationFrame(frame); return api;
 }
