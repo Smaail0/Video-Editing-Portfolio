@@ -1,0 +1,101 @@
+import { headings } from "./hand.js";
+import { reel, tapes, vertical, long } from "./data.js";
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, phone = matchMedia("(max-width:820px)").matches;
+let desk = null;
+headings(still);
+
+/* player */
+const box = $(".player"), frame = $(".player__frame");
+function watch(f, tall) {
+  pauseReel(); $(".player__bar b").textContent = f.name; box.style.setProperty("--r", tall ? .5625 : 1.7778);
+  frame.innerHTML = `<iframe src="https://player.vimeo.com/video/${f.vimeo}?${f.hash ? `h=${f.hash}&` : ""}autoplay=1&title=0&byline=0&portrait=0&dnt=1" title="${f.name}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`; box.showModal();
+}
+box.addEventListener("close", () => frame.innerHTML = ""); box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.close(); });
+
+/* showreel */
+const rv = $("#reel-video"), bPlay = $('[data-reel="play"]'), bSound = $('[data-reel="sound"]'), seek = $('[data-reel="seek"]');
+let userPaused = still, inReel = false, fresh = false; // fresh: started by the play key, begins again once the tape has landed
+const loadReel = () => { if (!rv.src) { rv.src = `/assets/video/reel-${phone ? 540 : 720}.mp4`; rv.preload = "auto"; } };
+const sync = () => { bPlay.textContent = rv.paused ? "Play" : "Pause"; bSound.textContent = rv.muted ? "Sound on" : "Sound off"; bSound.setAttribute("aria-pressed", !rv.muted); if (desk) desk.playing = !rv.paused; };
+const playReel = () => { loadReel(); return rv.play().catch(() => { rv.muted = true; return rv.play().catch(() => {}); }).finally(sync); };
+function pauseReel() { rv.pause(); }
+rv.addEventListener("play", sync); rv.addEventListener("pause", sync); rv.addEventListener("volumechange", sync);
+rv.addEventListener("playing", () => desk?.setFilm(desk.main, rv));
+rv.addEventListener("seeked", () => desk?.wake(200)); rv.addEventListener("timeupdate", () => { if (rv.duration && document.activeElement !== seek) seek.value = rv.currentTime / rv.duration * 1000; });
+const toggle = () => { if (rv.paused) { userPaused = false; playReel(); } else { userPaused = true; pauseReel(); } };
+bPlay.onclick = toggle; bSound.onclick = () => { rv.muted = !rv.muted; if (rv.paused) { userPaused = false; playReel(); } };
+seek.oninput = () => { loadReel(); if (rv.duration) rv.currentTime = seek.value / 1000 * rv.duration; }; seek.onchange = () => seek.blur();
+$('[data-watch="reel"]').onclick = () => watch(reel);
+function onReel(on) { if (on === inReel) return; inReel = on; document.documentElement.classList.toggle("is-reel", on); if (on && fresh) { fresh = false; rv.currentTime = 0; rv.volume = 1; } if (on && !userPaused && !box.open) playReel(); if (!on) { pauseReel(); rv.volume = 1; } }
+
+/* rack */
+let cur = -1; const info = $(".rack__info"), stage = $("[data-rack]"), list = $(".rack__list"), loops = {}; let rackSeen = false;
+list.innerHTML = tapes.map((t, i) => `<li><button data-go="${i}">${t.short}</button></li>`).join("");
+function loopFor(i) { return loops[i] ||= Object.assign(document.createElement("video"), { src: `/assets/video/loop-${tapes[i].id}.mp4`, muted: true, loop: true, playsInline: true, preload: "auto" }); }
+function fill() { const t = tapes[cur]; $(".rack__count").textContent = `Tape ${cur + 1} of ${tapes.length}, ${t.len}`; $(".rack__name").textContent = t.name; $(".rack__text").textContent = t.text; $(".rack__tags").innerHTML = t.did.map(d => `<li>${d}</li>`).join(""); const im = $(".rack__still"); im.src = `/assets/img/${t.id}.jpg`; }
+function go(i) {
+  i = clamp(i, 0, tapes.length - 1); desk?.rackTo(i); if (i === cur) return; const first = cur < 0; cur = i;
+  $$("button", list).forEach((b, k) => b.setAttribute("aria-current", k === i)); $('[data-step="-1"]').disabled = i === 0; $('[data-step="1"]').disabled = i === tapes.length - 1;
+  if (first) fill(); else { info.classList.add("is-out"); clearTimeout(go.t); go.t = setTimeout(() => { fill(); info.classList.remove("is-out"); }, 230); }
+  playLoops();
+}
+function playLoops() { if (!desk) return; for (const k in loops) if (+k !== cur || !rackSeen) loops[k].pause(); desk.rackOn = false; if (!rackSeen || still) return; const i = cur, v = loopFor(i); v.play().then(() => { if (i === cur && rackSeen) { desk.setFilm(desk.rack[i], v); desk.rackOn = true; } }).catch(() => {}); }
+list.onclick = e => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); }; $$("[data-step]").forEach(b => b.onclick = () => go(cur + +b.dataset.step));
+$(".rack__watch").onclick = () => watch(tapes[cur]);
+stage.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1); else if (e.key === "Enter" || e.key === " ") watch(tapes[cur]); else return; e.preventDefault(); });
+{ let d = null; const span = () => stage.clientWidth * .52;
+  stage.addEventListener("pointerdown", e => { if (e.button) return; d = { x: e.clientX, p: desk ? desk.rackPos : cur, t: e.timeStamp, lx: e.clientX, v: 0, far: 0 }; });
+  stage.addEventListener("pointermove", e => { if (!d) return; const dx = e.clientX - d.x; d.far = Math.max(d.far, Math.abs(dx)); if (d.far < 7) return; if (!d.cap) { d.cap = 1; stage.setPointerCapture(e.pointerId); } d.v = (e.clientX - d.lx) / Math.max(4, e.timeStamp - d.t); d.lx = e.clientX; d.t = e.timeStamp; let p = d.p - dx / span(); if (p < 0) p *= .3; if (p > tapes.length - 1) p = tapes.length - 1 + (p - tapes.length + 1) * .3; desk?.rackDragTo(p); });
+  const up = e => { if (!d) return; const q = d; d = null; if (q.far < 7) { if (e.type !== "pointerup") return; const x = (e.clientX - stage.getBoundingClientRect().left) / stage.clientWidth; if (x < .2 && cur) go(cur - 1); else if (x > .8 && cur < tapes.length - 1) go(cur + 1); else watch(tapes[cur]); return; } desk?.rackDrop(); const pos = desk ? desk.rackPos : q.p - (q.lx - q.x) / span(); const moved = pos - q.p; go(Math.abs(moved) > .5 ? Math.round(pos) : Math.abs(q.v) > .25 ? cur - Math.sign(q.v) : cur); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up); }
+new IntersectionObserver(([e]) => { rackSeen = e.isIntersecting; playLoops(); }, { threshold: .25 }).observe(stage);
+
+/* wipe */
+{ const w = $("[data-wipe]"), r = $("input", w), set = v => w.style.setProperty("--x", v + "%"); r.oninput = () => set(r.value);
+  $$("[data-scene]").forEach(b => b.onclick = () => { $$("[data-scene]").forEach(x => x.classList.toggle("is-on", x === b)); const [f, c] = $$("img", w); f.src = `/assets/img/${b.dataset.scene}-final.jpg`; c.src = `/assets/img/${b.dataset.scene}-clay.jpg`; f.alt = b.dataset.scene === "mac" ? "Finished desk scene with a laptop, a cup and a lamp" : "Finished shot of a hand holding a phone"; }); }
+/* scrub a shot */
+{ const s = $("[data-scrub]"), v = $("video", s); let goal = .35, p = .35, on = false, run = false, d = null;
+  const step = () => { p += (goal - p) * .16; s.style.setProperty("--p", p); if (v.duration && !v.seeking) v.currentTime = clamp(p * v.duration, 0, v.duration - .04); if (Math.abs(goal - p) > .0008) requestAnimationFrame(step); else run = false; }, kick = () => { if (!run) { run = true; requestAnimationFrame(step); } };
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { v.preload = "auto"; v.load(); v.addEventListener("loadeddata", async () => { try { await v.play(); v.pause(); } catch {} kick(); goal += .0001; kick(); }, { once: true }); o.disconnect(); } }, { rootMargin: "400px" }).observe(s);
+  s.addEventListener("pointerdown", e => { d = { x: e.clientX, g: goal }; s.setPointerCapture(e.pointerId); }); s.addEventListener("pointermove", e => { if (d) { goal = clamp(d.g + (e.clientX - d.x) / s.clientWidth, 0, 1); kick(); } }); s.addEventListener("pointerup", () => d = null); s.addEventListener("pointercancel", () => d = null); }
+/* easing curve */
+let bez = null;
+{ const svg = $("#curve svg"), out = $(".curve__read"); let c = [.265, 0, .012, 1]; const X = v => v * 300, Y = v => 220 - v * 220;
+  svg.innerHTML = `<g fill="none" stroke="#0c0d12" stroke-linecap="round"><path stroke-width="3" d="M0-14L0 220 312 221"/><path stroke="#0c0d1230" stroke-dasharray="4 8" d="M0 0H300V220"/><path class="a" stroke="#f2452f" stroke-width="2.5"/><path class="b" stroke="#f2452f" stroke-width="2.5"/><path class="c" stroke="#0d3cf5" stroke-width="7"/></g>` + [0, 1].map(i => `<g class="h" data-h="${i}" tabindex="0" role="slider" aria-label="Handle ${i + 1}" aria-valuemin="0" aria-valuemax="100"><circle r="26" fill="transparent"/><circle r="10" fill="#fff" stroke="#f2452f" stroke-width="5"/></g>`).join("");
+  const draw = () => { const [a, b, e, f] = c; $(".a", svg).setAttribute("d", `M0 220L${X(a)} ${Y(b)}`); $(".b", svg).setAttribute("d", `M300 0L${X(e)} ${Y(f)}`); $(".c", svg).setAttribute("d", `M0 220C${X(a)} ${Y(b)} ${X(e)} ${Y(f)} 300 0`); $$(".h", svg).forEach((h, i) => { h.setAttribute("transform", `translate(${X(c[i * 2])} ${Y(c[i * 2 + 1])})`); h.setAttribute("aria-valuenow", Math.round(c[i * 2] * 100)); }); out.textContent = `cubic-bezier(${c.map(v => +v.toFixed(2)).join(", ")})`; if (desk) desk.curve(bez(...c)); };
+  const set = n => { c = n; draw(); }; $$("[data-curve]").forEach(b => b.onclick = () => { $$("[data-curve]").forEach(x => x.classList.toggle("is-on", x === b)); const from = c, to = b.dataset.curve.split(",").map(Number), t0 = performance.now(); const go = t => { const u = still ? 1 : clamp((t - t0) / 600, 0, 1), e = 1 - (1 - u) ** 4; set(from.map((v, i) => v + (to[i] - v) * e)); if (u < 1) requestAnimationFrame(go); else desk?.restart(); }; requestAnimationFrame(go); });
+  let h = null; const off = () => $$("[data-curve]").forEach(x => x.classList.remove("is-on"));
+  svg.addEventListener("pointerdown", e => { const g = e.target.closest(".h"); if (!g) return; h = +g.dataset.h; svg.setPointerCapture(e.pointerId); off(); }); svg.addEventListener("pointermove", e => { if (h === null) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), n = [...c]; n[h * 2] = clamp(p.x / 300, 0, 1); n[h * 2 + 1] = clamp((220 - p.y) / 220, -.2, 1.2); set(n); });
+  const end = () => { if (h !== null) desk?.restart(); h = null; }; svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("keydown", e => { const g = e.target.closest(".h"), m = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, .03], ArrowDown: [0, -.03] }[e.key]; if (!g || !m) return; e.preventDefault(); off(); const i = +g.dataset.h * 2, n = [...c]; n[i] = clamp(n[i] + m[0], 0, 1); n[i + 1] = clamp(n[i + 1] + m[1], -.2, 1.2); set(n); });
+  draw(); }
+
+/* vertical and long films */
+const card = (f, i, k) => `<button class="card" data-film="${k}:${i}"><span class="card__pic"><img src="${f.pic}" alt="" loading="lazy" draggable="false">${f.loop ? `<video src="${f.loop}" muted loop playsinline preload="none"></video>` : ""}</span><b>${f.name}</b><small>${f.len}</small></button>`;
+for (const [k, L] of [["vertical", vertical], ["long", long]]) { const s = $(`[data-strip="${k}"]`); s.innerHTML = L.map((f, i) => card(f, i, k)).join(""); s.onclick = e => { const b = e.target.closest(".card"); if (b) watch(L[+b.dataset.film.split(":")[1]], k === "vertical"); }; }
+if (!still) $$(".card video").forEach(v => { const c = v.closest(".card"), on = () => v.play().then(() => v.classList.add("is-on")).catch(() => {}), off = () => { v.pause(); v.classList.remove("is-on"); }; if (matchMedia("(hover:hover)").matches) { c.addEventListener("pointerenter", on); c.addEventListener("pointerleave", off); c.addEventListener("focus", on); c.addEventListener("blur", off); } else new IntersectionObserver(([e]) => e.intersectionRatio > .7 ? on() : off(), { threshold: [0, .7, .9] }).observe(c); });
+
+/* keycaps */
+const jump = (y, sec) => { if (still) return scrollTo(0, y); const a = scrollY, t0 = performance.now(), f = t => { const u = clamp((t - t0) / 1000 / sec, 0, 1), e = u * u * u * (u * (6 * u - 15) + 10); scrollTo(0, a + (y - a) * e); if (u < 1 && !jump.stop) requestAnimationFrame(f); }; jump.stop = false; requestAnimationFrame(f); };
+addEventListener("wheel", () => jump.stop = true, { passive: true }); addEventListener("touchstart", () => jump.stop = true, { passive: true });
+const top = el => el.getBoundingClientRect().top + scrollY, act = {
+  play() { userPaused = false; rv.muted = false; if (!inReel) { rv.volume = 0; fresh = true; } playReel(); jump(desk ? desk.reelTop : top($(".reel")), 3); },
+  sketch() { desk?.rewrite(); }, curve() { jump(top($("#curve")) - innerHeight * .22, 1.8); }, rewind() { desk?.rewind(2.6); jump(0, 2.6); }
+};
+$$(".key").forEach(b => { const n = b.dataset.at, s = o => desk?.key(n, o); b.addEventListener("pointerenter", e => e.pointerType === "mouse" && s({ over: 1 })); b.addEventListener("pointerleave", () => s({ over: 0, down: 0 })); b.addEventListener("pointerdown", () => s({ down: 1 })); for (const e of ["pointerup", "pointercancel", "blur"]) b.addEventListener(e, () => setTimeout(() => s({ down: 0 }), 110)); b.addEventListener("focus", () => b.matches(":focus-visible") && s({ over: 1 })); b.addEventListener("blur", () => s({ over: 0 })); b.addEventListener("click", () => { s({ down: 1 }); setTimeout(() => s({ down: 0 }), 140); act[b.dataset.key]?.(); }); });
+$$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { const t = $(a.getAttribute("href")); if (!t) return; e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); jump(a.getAttribute("href") === "#top" ? 0 : top(t), 1.6); if (a.classList.contains("skip")) stage.focus({ preventScroll: true }); }));
+
+/* hero text steps aside while the tape lifts */
+{ const h = $(".hero"), f = () => { const v = clamp(1 - (scrollY - innerHeight * .12) / (innerHeight * .26), 0, 1); h.style.setProperty("--o", v); }; addEventListener("scroll", f, { passive: true }); f(); }
+
+/* 3D */
+go(0);
+try {
+  const t = document.createElement("canvas"); if (!t.getContext("webgl2")) throw new Error("no webgl");
+  const m = await import("./desk.js"); bez = m.bezier; desk = await m.makeDesk($("#desk"), { still });
+  desk.onReel = onReel; desk.onFilm = toggle; desk.touched = () => $("[data-hint]").classList.add("is-off"); desk.rackTo(0); desk.start(); playLoops();
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { loadReel(); o.disconnect(); } }, { rootMargin: "300px" }).observe($(".reel"));
+  if (/[?&]debug/.test(location.search)) window.desk = desk;
+} catch (e) { console.warn("3D is off:", e); desk = null; document.documentElement.classList.add("no-gl"); new IntersectionObserver(([e]) => onReel(e.isIntersecting), { threshold: .3 }).observe($(".reel__stage")); }

@@ -1,0 +1,28 @@
+// Every film on the page lives here. Newest first. `vimeo` is the ID (add `hash` for unlisted ones).
+export const reel = { name: "Showreel 2026", vimeo: "1258064818" };
+export const tapes = [
+  { id: "walletstamp-3d", name: "WalletStamp, the 3D film", short: "WalletStamp 3D", label: "WALLETSTAMP 3D", vimeo: "1258064665", len: "0:36", color: "blue",
+    text: "Loyalty cards leave the drawer and land in the phone. Built as full 3D scenes, then cut to the beat.", did: ["3D scenes", "Animation", "Edit"] },
+  { id: "walletstamp-scan", name: "Scan. That’s it.", short: "Scan. That’s it.", label: "SCAN. THAT’S IT.", vimeo: "1258064705", len: "1:10", color: "yellow",
+    text: "One scan at the counter and the customer has a card. A longer product story that stays inside the shop.", did: ["3D scenes", "Interface animation", "Edit"] },
+  { id: "vela", name: "Vela launch film", short: "Vela launch", label: "VELA LAUNCH", vimeo: "1258064886", len: "0:15", color: "lilac",
+    text: "Type a sentence, get a working app. The film moves at the speed of the product.", did: ["Interface animation", "Motion design", "Edit"] },
+  { id: "vela-studio", name: "Vela Studio", short: "Vela Studio", label: "VELA STUDIO", vimeo: "1258064788", len: "0:11", color: "cream",
+    text: "A single laptop, one light and a slow opening move into the product.", did: ["3D product shot", "Lighting", "Animation"] },
+  { id: "recturai", name: "Recturai", short: "Recturai", label: "RECTURAI", vimeo: "1236676771", len: "0:36", color: "sky",
+    text: "Invoices go in, clean data comes out. An explainer built around one upload button.", did: ["Motion design", "Interface animation", "Edit"] },
+  { id: "walletstamp-loyalty", name: "WalletStamp, loyalty that stays", short: "WalletStamp loyalty", label: "LOYALTY FILM", vimeo: "1236679223", len: "0:45", color: "coral",
+    text: "Points, rewards and messages explained through the people who use them.", did: ["Motion design", "Compositing", "Edit"] }
+];
+export const vertical = [
+  { name: "Card designer", vimeo: "1258064745", len: "0:41", pic: "/assets/img/v-designer.jpg", loop: "/assets/video/loop-v-designer.mp4" },
+  { name: "Wallet passes", vimeo: "1214811013", hash: "02646df5ec", len: "0:35", pic: "/assets/img/v-passes.jpg", loop: "/assets/video/loop-v-passes.mp4" },
+  { name: "Push notifications", vimeo: "1236676774", len: "0:40", pic: "/assets/img/v-push.jpg", loop: "/assets/video/loop-v-push.mp4" },
+  { name: "Bring them back", vimeo: "1214811165", hash: "ba1314fada", len: "0:30", pic: "/saas-01.avif" },
+  { name: "Did you get it?", vimeo: "1214811210", hash: "013ec4c136", len: "0:18", pic: "/reel-02.avif" }
+];
+export const long = [
+  { name: "Built for the long view", vimeo: "1214819840", len: "0:22", pic: "/assets/img/yt-1214819840.jpg" },
+  { name: "Watch time, earned", vimeo: "1214819842", len: "0:42", pic: "/assets/img/yt-1214819842.jpg" },
+  { name: "A story worth staying for", vimeo: "1214819839", len: "0:18", pic: "/assets/img/yt-1214819839.jpg" }
+];

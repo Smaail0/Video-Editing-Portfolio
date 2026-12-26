@@ -1,163 +1,144 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d3cf5" />
-    <title>ISMAL — Motion Designer &amp; Creative Director</title>
-    <meta
-      name="description"
-      content="Selected motion design, product films, social work, and long-form edits by Souissi Ismail."
-    />
-    <meta property="og:title" content="ISMAL — Bringing stories to life" />
-    <meta property="og:description" content="Motion design and creative direction by Souissi Ismail." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://ismal-motion.souissi-ismail-003.chatgpt.site/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./ismal-logo.png" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <main>
-      <section class="hero hero--blue" id="top">
-        <div class="hero__rail hero__rail--left"></div>
-        <div class="hero__rail hero__rail--right"></div>
-        <header class="hero__header">
-          <a class="identity" href="#top" aria-label="Ismal — back to top">
-            <span class="identity__avatar" aria-hidden="true">
-              <img src="./ismal-brand-reference.png" alt="" />
-            </span>
-            <span class="identity__labels">
-              <b>Bringing stories to life!</b>
-              <span>Souissi Ismail</span>
-            </span>
-          </a>
-          <p class="role-label">Motion Designer<br />Creative Director</p>
-          <nav class="hero__nav" aria-label="Primary navigation">
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="https://www.instagram.com/ismailwiththeae/?hl=en" target="_blank" rel="noreferrer">
-              Instagram <span class="external-mark" aria-hidden="true"></span>
-            </a>
-          </nav>
-        </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6ee">
+  <title>ISMAIL — Motion Designer &amp; Creative Director</title>
+  <meta name="description" content="Product films, 3D and social motion by ISMAIL. Watch the 2026 showreel and pick a tape.">
+  <meta property="og:title" content="ISMAIL — Motion Designer &amp; Creative Director">
+  <meta property="og:description" content="Product films, 3D and social motion. Watch the 2026 showreel and pick a tape.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://video-editing-portfolio-silk.vercel.app/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/unbounded-Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/assets/img/paper.jpg" as="image">
+  <link rel="preload" href="/assets/models/desk.glb" as="fetch" crossorigin>
+  <link rel="modulepreload" href="/vendor/three.js">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<canvas id="desk" aria-hidden="true"></canvas>
+<a class="skip" href="#work">Skip to the work</a>
 
-        <div class="hero__center">
-          <p class="hero__eyebrow">( Independent motion practice / 2026 )</p>
-          <h1>Ideas in.<br /><span>Stories out.</span></h1>
-          <button class="hero__play" type="button" data-play-intro>
-            <span class="hero__play-icon" aria-hidden="true"><span class="play-triangle"></span></span>
-            <span><b>Play introduction</b><small>01 film / with sound</small></span>
-          </button>
-        </div>
+<header class="top">
+  <a href="#top" class="top__mark" aria-label="ISMAIL, back to top">ISMAIL</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#process">Process</a><a href="#contact" class="top__cta">Contact</a></nav>
+</header>
 
-        <div class="hero__orbit" aria-hidden="true"><span>(</span><span>)</span></div>
-        <div class="hero__footer">
-          <div class="theme-controls" aria-label="Hero color theme">
-            <button type="button" data-theme="paper" aria-label="Use paper theme" aria-pressed="false"></button>
-            <button type="button" data-theme="blue" class="is-active" aria-label="Use blue theme" aria-pressed="true"></button>
-          </div>
-          <span class="wordmark wordmark--light" id="hero-wordmark">ISMAL<sup>TM</sup></span>
-          <a href="#work" class="scroll-cue">
-            Scroll to work
-            <span class="arrow arrow--down" aria-hidden="true"><span class="arrow__shaft"></span><span class="arrow__head"></span></span>
-          </a>
-        </div>
-      </section>
+<main id="top">
+  <section class="hero">
+    <h1 class="vh">ISMAIL, motion designer and creative director</h1>
+    <div class="hero__title" data-at="title"></div>
+    <div class="hero__tape" data-at="tape" data-spin></div>
+    <div class="hero__copy">
+      <p class="lead">Motion designer &amp; creative director.</p>
+      <p>I turn complex ideas into clear, kinetic stories for products, platforms and the feed.</p>
+    </div>
+    <div class="hero__keys">
+      <button class="key" data-at="key-play" data-key="play"><span>Play the reel</span></button>
+      <button class="key" data-at="key-s" data-key="sketch"><span>Sketch again</span></button>
+      <button class="key" data-at="key-curve" data-key="curve"><span>Try a curve</span></button>
+    </div>
+    <div class="hero__pen" data-at="pen"></div>
+    <p class="hint" data-hint>Drag the tape to spin it</p>
+  </section>
 
-      <section class="manifesto" aria-label="Introduction">
-        <div class="manifesto__label reveal">
-          <span class="status-dot"></span><span>Motion design / creative direction</span>
-        </div>
-        <p class="manifesto__copy reveal">
-          I turn complex ideas into <em>clear, kinetic stories</em> for products, platforms, and the feed.
-        </p>
-        <div class="manifesto__stamp reveal" aria-hidden="true">
-          <span>Motion</span><span>Direction</span><span>Story</span>
-        </div>
-      </section>
+  <section class="reel" id="reel" aria-label="Showreel 2026">
+    <div class="reel__stage">
+      <div class="reel__film" data-at="film"><video id="reel-video" muted loop playsinline preload="none" poster="/assets/img/reel.jpg"></video></div>
+    </div>
+  </section>
 
-      <section class="work" id="work">
-        <div class="section-heading reveal">
-          <div><span class="section-kicker">Selected work / 07</span><h2>Designed to move.</h2></div>
-          <p>Product stories, social pieces, and long-form edits built to make the message land—clearly and with feeling.</p>
-        </div>
-
-        <div class="film-grid film-grid--saas" id="saas-grid"></div>
-        <div class="category-divider reveal">
-          <span>Next up</span><b>Instagram reels</b><span>02 pieces</span>
-        </div>
-        <div class="film-grid film-grid--social" id="social-grid"></div>
-        <div class="category-divider reveal">
-          <span>Stay with it</span><b>Long-form YouTube</b><span>03 pieces</span>
-        </div>
-        <div class="film-grid film-grid--longform" id="longform-grid"></div>
-      </section>
-
-      <section class="about" id="about">
-        <div class="about__marquee" aria-hidden="true">
-          <div>
-            <span>MAKE IT MOVE</span><i>●</i><span>MAKE IT MATTER</span><i>●</i>
-            <span>MAKE IT MOVE</span><i>●</i><span>MAKE IT MATTER</span>
-          </div>
-        </div>
-        <div class="about__content">
-          <div class="about__topline reveal">
-            <span>( About the practice )</span><span>Independent · Built for every screen</span>
-          </div>
-          <h2 class="reveal">Motion that makes the complex feel <em>inevitable.</em></h2>
-          <div class="about__grid">
-            <p class="reveal">From the first frame to the final sound cue, I shape visual systems that make products easier to understand and brands harder to forget.</p>
-            <ul class="service-list reveal" aria-label="Services">
-              <li><span>01</span> Creative direction</li>
-              <li><span>02</span> Motion design</li>
-              <li><span>03</span> Product films</li>
-              <li><span>04</span> Social motion</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <a class="footer__cta" href="https://www.instagram.com/ismailwiththeae/?hl=en" target="_blank" rel="noreferrer">
-          <span>More work, process, and experiments</span>
-          <strong>
-            <span class="footer__cta-text">Meet me on Instagram.</span>
-            <span class="arrow arrow--up-right" aria-hidden="true"><span class="arrow__shaft"></span><span class="arrow__head"></span></span>
-          </strong>
-        </a>
-        <div class="footer__contact-links" aria-label="Contact and social links">
-          <a href="https://www.instagram.com/ismailwiththeae/?hl=en" target="_blank" rel="noreferrer">
-            <span><small>Follow the work</small><strong>Instagram</strong></span>
-            <span class="arrow arrow--up-right" aria-hidden="true"><span class="arrow__shaft"></span><span class="arrow__head"></span></span>
-          </a>
-          <a href="mailto:souissi.ismail.003@gmail.com">
-            <span><small>Start a conversation</small><strong>Gmail</strong></span>
-            <span class="arrow arrow--up-right" aria-hidden="true"><span class="arrow__shaft"></span><span class="arrow__head"></span></span>
-          </a>
-          <a href="https://www.upwork.com/freelancers/~01b80863741ea00a5d?mp_source=share" target="_blank" rel="noreferrer">
-            <span><small>Work together</small><strong>Upwork</strong></span>
-            <span class="arrow arrow--up-right" aria-hidden="true"><span class="arrow__shaft"></span><span class="arrow__head"></span></span>
-          </a>
-        </div>
-        <div class="footer__bottom">
-          <span class="wordmark wordmark--light">ISMAL<sup>TM</sup></span>
-          <span>© 2026 Souissi Ismail</span>
-          <a class="back-to-top" href="#top">Back to top <span class="external-mark external-mark--up" aria-hidden="true"></span></a>
-        </div>
-      </footer>
-
-      <div class="player-modal" role="dialog" aria-modal="true" aria-label="Video player" hidden>
-        <button class="player-modal__backdrop" type="button" aria-label="Close video"></button>
-        <div class="player-modal__panel">
-          <div class="player-modal__topline">
-            <div><span data-player-category></span><b data-player-title></b></div>
-            <button type="button" class="close-button">Close <span aria-hidden="true">×</span></button>
-          </div>
-          <div class="player-modal__video" data-player-frame><iframe title="Selected portfolio film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+  <section class="work" id="work">
+    <div class="head"><h2 data-hand>Selected work</h2><p>Each tape is a film. Swipe through, then press play.</p></div>
+    <div class="rack">
+      <div class="rack__stage" data-at="rack" data-rack tabindex="0" role="group" aria-label="Tapes. Use the arrow keys to change tape."><img class="rack__still" alt=""></div>
+      <div class="rack__info" aria-live="polite">
+        <p class="rack__count"></p>
+        <h3 class="rack__name"></h3>
+        <p class="rack__text"></p>
+        <ul class="tags rack__tags"></ul>
+        <div class="rack__go">
+          <button class="pill pill--blue rack__watch">Watch the film</button>
+          <button class="pill" data-step="-1" aria-label="Previous tape">←</button>
+          <button class="pill" data-step="1" aria-label="Next tape">→</button>
         </div>
       </div>
-    </main>
-  </body>
+    </div>
+    <ol class="rack__list" aria-label="All tapes"></ol>
+  </section>
+
+  <section class="process" id="process">
+    <div class="head"><h2 data-hand>How it's made</h2><p>Three things to play with, straight from the project files.</p></div>
+    <div class="process__grid">
+      <figure class="print print--wide">
+        <div class="wipe" data-wipe>
+          <img src="/assets/img/mac-final.jpg" alt="Finished desk scene with a laptop, a cup and a lamp" loading="lazy" draggable="false">
+          <img src="/assets/img/mac-clay.jpg" alt="The same scene as a plain 3D wireframe" loading="lazy" draggable="false" class="wipe__top">
+          <input type="range" min="0" max="100" value="52" aria-label="Compare the 3D model with the finished shot">
+          <i class="wipe__line" aria-hidden="true"></i>
+        </div>
+        <figcaption><b>Model to final</b><span>Drag across. The wireframe and the finished shot are the same scene.</span>
+          <span class="swap"><button class="pill is-on" data-scene="mac">Desk</button><button class="pill" data-scene="hand">Hand</button></span></figcaption>
+      </figure>
+      <figure class="print">
+        <div class="scrub" data-scrub><video src="/assets/video/scrub-hand.mp4" muted playsinline preload="none" aria-label="A hand holding a phone, moved by dragging"></video><i aria-hidden="true"></i></div>
+        <figcaption><b>You move the shot</b><span>Drag left and right to run the camera yourself.</span></figcaption>
+      </figure>
+      <figure class="print curve" id="curve">
+        <div class="curve__box"><svg viewBox="-30 -50 360 320" role="img" aria-label="Easing curve with two handles you can drag"></svg></div>
+        <div class="curve__side">
+          <div class="curve__track" data-at="track"></div>
+          <figcaption><b>The curve does the acting</b><span>Pull the handles and watch the key follow your graph.</span>
+            <span class="swap"><button class="pill is-on" data-curve=".265,0,.012,1">Land</button><button class="pill" data-curve=".857,0,.12,1">Turn</button><button class="pill" data-curve=".333,0,.667,0">Launch</button><button class="pill" data-curve=".33,.33,.67,.67">Linear</button></span>
+            <code class="curve__read"></code></figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="small" id="small">
+    <div class="head"><h2 data-hand>Small screens</h2><p>Vertical films for stories, reels and app stores.</p></div>
+    <div class="strip" data-strip="vertical"></div>
+    <div class="head head--sub"><h2 data-hand>Long form</h2><p>Edits for YouTube, cut to hold attention.</p></div>
+    <div class="strip strip--wide" data-strip="long"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about__copy"><h2 data-hand>What I do</h2>
+      <p class="lead">Bringing stories to life!</p>
+      <p>From the first sketch to the final sound cue, I shape films that make products easier to understand and brands harder to forget.</p>
+      <ul class="vh"><li>Creative direction</li><li>Motion design</li><li>Product films</li><li>Social motion</li></ul></div>
+    <div class="about__notes"><div data-at="note0"></div><div data-at="note1"></div><div data-at="note2"></div><div data-at="note3"></div></div>
+  </section>
+
+  <section class="outro" id="contact">
+    <h2 data-hand>Say hello</h2>
+    <div class="outro__keys">
+      <a class="key" data-at="key-ig" data-key href="https://www.instagram.com/ismailwiththeae/?hl=en" target="_blank" rel="noreferrer"><span>Instagram</span></a>
+      <a class="key" data-at="key-at" data-key href="mailto:souissi.ismail.003@gmail.com"><span>Email</span></a>
+      <a class="key" data-at="key-up" data-key href="https://www.upwork.com/freelancers/~01b80863741ea00a5d?mp_source=share" target="_blank" rel="noreferrer"><span>Upwork</span></a>
+    </div>
+    <div class="outro__tape" data-at="end"></div>
+    <div class="outro__foot"><button class="key key--small" data-at="key-rew" data-key="rewind"><span>Rewind</span></button><p>© 2026 ISMAIL</p></div>
+  </section>
+</main>
+
+<div class="reel__bar">
+  <button class="pill" data-reel="play" aria-label="Play or pause">Pause</button>
+  <button class="pill" data-reel="sound" aria-pressed="false">Sound on</button>
+  <input type="range" min="0" max="1000" value="0" aria-label="Scrub the showreel" data-reel="seek">
+  <button class="pill pill--ink" data-watch="reel">Full screen</button>
+</div>
+
+
+<dialog class="player" aria-label="Film player">
+  <div class="player__bar"><b></b><button class="pill" data-close>Close</button></div>
+  <div class="player__frame"></div>
+</dialog>
+<noscript><style>.rack__still,.hero__title{display:none}</style><p class="noscript">Films are on <a href="https://vimeo.com/1258064818">Vimeo</a>.</p></noscript>
+</body>
 </html>
