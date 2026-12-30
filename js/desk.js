@@ -5,6 +5,7 @@ import * as T from "/vendor/three.js";
 import { write, length, smooth } from "./hand.js";
 import { tapes } from "./data.js";
 
+const LANDS = .06; // the reel tape is open this far (in screens) into its section: one scroll from the top
 const U = 100, FOV = 24, rad = d => d * Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 export function bezier(x1, y1, x2, y2) {
   const f = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
@@ -139,7 +140,7 @@ export async function makeDesk(canvas, { still }) {
     }
   }
   function layoutTitle() { high.name = "high"; const a = at.title; if (!a) return; const s = Math.min(a.w / word.width, a.h) / U; title.scale.setScalar(s); title.position.set((a.x - vw / 2) / U - word.width * s / 2, -a.y / U - s / 2, .012); sketch.scale.setScalar(s); sketch.position.copy(title.position).setZ(.004); title.userData.s = s;
-    const room = document.querySelector(".hero__copy").getBoundingClientRect().top + scrollY; high.visible = a.y - s * U * .73 > document.querySelector(".top__cta").getBoundingClientRect().bottom + scrollY + 4; low.visible = a.y + s * U * (.5 + .86) < Math.min(room, at["key-play"].y - at["key-play"].h / 2); }
+    const room = document.querySelector(".hero__copy").getBoundingClientRect().top + scrollY; high.visible = a.y - s * U * .73 > document.querySelector(".cta").getBoundingClientRect().bottom + 4; low.visible = a.y + s * U * (.5 + .86) < Math.min(room, at["key-play"].y - at["key-play"].h / 2); }
   // sticky notes with hand lettering
   const notes = (glide ? [] : [["CREATIVE","DIRECTION"],["MOTION","DESIGN"],["PRODUCT","FILMS"],["SOCIAL","MOTION"]]).map((w, i) => {
     const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = ["#ffd84a", "#9cc4ff", "#ff9a86", "#cdbcff"][i]; x.fillRect(0, 0, 512, 512); x.lineWidth = 13; x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#0c0d12";
@@ -168,7 +169,7 @@ export async function makeDesk(canvas, { still }) {
     if (s.hop) { const e = soft(k); p = [mix(s.a[0], s.b[0], e), mix(s.a[1], s.b[1], e)]; z = Math.sin(k * Math.PI) * .16; } else { const q = s.o.userData.pts, f = k * (q.length - 1), i = Math.min(q.length - 2, Math.floor(f)); p = [mix(q[i][0], q[i + 1][0], f - i), mix(q[i][1], q[i + 1][1], f - i)]; }
     return { x: title.position.x + p[0] * title.userData.s, y: title.position.y + p[1] * title.userData.s, z: .02 + z * title.userData.s };
   }
-  const WRITE = 3.1;
+  const WRITE = 2.5;
   function drawPen(t) {
     const s = title.userData.s * .62, rest = at.pen.w > 0; let u = still ? 2 : writeAt === null ? 0 : (t - writeAt) / WRITE;
     const p = penAlong(swing(clamp(u))), out = clamp((u - .97) / .42), e = land(out);
@@ -184,7 +185,7 @@ export async function makeDesk(canvas, { still }) {
   let warm = 0, last = now(), prog = 0, lead = 0, endA = 0, endB = 0, rackLead = 0;
   const video = {}; // tape group -> video texture
   function setFilm(g, v) {
-    const m = g.userData.film.material, u = g.userData, vt = v && (u.vt ||= Object.assign(new T.VideoTexture(v), { colorSpace: T.SRGBColorSpace })); u.want = v;
+    const m = g.userData.film.material, u = g.userData, seen = u.films ||= new Map(); if (v && !seen.has(v)) seen.set(v, Object.assign(new T.VideoTexture(v), { colorSpace: T.SRGBColorSpace })); const vt = v && seen.get(v); u.want = v; // one screen per video: the hero tape shows the highlights, then the reel
     const show = () => { if (u.want !== v || m.map === (vt || u.poster)) return; m.map = vt || u.poster; m.needsUpdate = true; g === main ? wakeM(200) : wake(200); };
     if (vt && !vt.version && v.requestVideoFrameCallback) { const first = () => vt.version ? show() : v.requestVideoFrameCallback(first); v.requestVideoFrameCallback(first); } else show(); // the still stays until the film has a picture
   }
@@ -212,7 +213,7 @@ export async function makeDesk(canvas, { still }) {
     const heroOn = A.top < vh * 1.4; title.visible = sketch.visible = heroOn; pen.visible = heroOn && started; if (started && heroOn) drawPen(t);
 
     // the main tape: on the desk, up, one turn, into its window; at the end it is back on the paper
-    const r = at.reel, a = at.tape, f = at.film, goal = clamp(scrollYs / (r.top + r.h * .72)); const quick = glide ? 13 : 7.5; lead += (goal - lead) * damp(quick); prog += (lead - prog) * damp(quick); if (Math.abs(goal - prog) > .0004) wakeB(200); // two followers in a row: no jolt from a wheel tick
+    const r = at.reel, a = at.tape, f = at.film, goal = clamp(scrollYs / (r.top + r.h * LANDS)); const quick = glide ? 14 : 10; lead += (goal - lead) * damp(quick); prog += (lead - prog) * damp(quick); if (Math.abs(goal - prog) > .0004) wakeB(200); // two followers in a row: no jolt from a wheel tick
     api.onReel(prog > .965 && scrollYs < r.end + r.h * .45); // every frame, so a jump past the reel also closes its player
     const atEnd = scrollYs > at.end.y - vh * 1.6;
     { const g = clamp((scrollYs - (at.end.y - vh * 1.35)) / Math.max(1, Math.min(vh * .95, document.documentElement.scrollHeight - vh - (at.end.y - vh * 1.35) - 4))); endA += (g - endA) * damp(6); endB += (endA - endB) * damp(6); if (Math.abs(g - endB) > .0004) wake(200); }
@@ -220,9 +221,9 @@ export async function makeDesk(canvas, { still }) {
     if (atEnd !== wasEnd) { wasEnd = atEnd; const n = glide && !atEnd ? 1 : 0; main.traverse(o => o.layers.set(n)); wake(200); }
     if (atEnd) { const e = at.end, m = silk(endB), t2 = silk((endB - .06) / .94), s = e.w / U / 3.2; main.visible = true; main.scale.setScalar(s); put(main, mix(e.x + vw * .26, e.x, m), e.y - (1 - m) * 130, .29 * s + Math.abs(Math.sin(rad(-180) * (1 - t2) + tSpin.y)) * 1.6 * s + (1 - m) * 3.6); main.rotation.set(tSpin.x + Math.sin(t2 * Math.PI) * .16, rad(-180) * (1 - t2) + tSpin.y, rad(mix(20, -5, t2))); }
     else {
-      V = B; const e = silk(prog * 1.06), rot = silk((prog - .05) / .93), g = silk((prog - .12) / .88), sA = Math.min(a.w, a.h * 1.5) / U / 3.2, intro = started ? (still || glide ? 1 : swing(clamp((t - api.t0 - .1) / 2.3))) : 0, lift = silk(Math.sin(clamp(prog) * Math.PI)) * 2.2;
+      V = B; const e = silk(prog * 1.06), rot = silk((prog - .05) / .93), g = silk((prog - .12) / .88), sA = Math.min(a.w, a.h * 1.5) / U / 3.2, intro = started ? (still || glide ? 1 : swing(clamp((t - api.t0 - .1) / 1.8))) : 0, lift = silk(Math.sin(clamp(prog) * Math.PI)) * 2.2;
       const filmZ = 1.2, kz = (V.H - filmZ) / V.H, sB = f.w / U / 1.92 * kz, s = Math.exp(mix(Math.log(sA), Math.log(sB), g)); if (intro < 1) wakeB(100);
-      const sy = glide ? prog * (r.top + r.h * .72) : scrollYs, off = glide ? B.top - sy : 0; // pinned layer: placed on the screen from the smoothed scroll, never from the raw one
+      const sy = glide ? prog * (r.top + r.h * LANDS) : scrollYs, off = glide ? B.top - sy : 0; // pinned layer: placed on the screen from the smoothed scroll, never from the raw one
       const stageTop = clamp(sy, r.top, r.end), fx = f.x, fy = stageTop + f.y, fl = sy + vh * .36, kk = Math.max(0, 140 - Math.abs(a.y - fl)) / 140, ay = Math.max(a.y, fl) + kk * kk * 35; // never leaves the screen
       const spin = Math.abs(Math.sin(tSpin.y)) * 1.6 * s * (1 - g), z = mix(.29 * s + spin, filmZ - .15 * s, g) + lift + (1 - intro) * 5;
       main.visible = started && scrollYs < r.end + r.h * 1.3; main.scale.setScalar(s); put(main, mix(a.x + (1 - intro) * 90, fx, e), mix(ay - (1 - intro) * 220, fy, e) + s * U * .02 * g + off, z);
@@ -304,14 +305,14 @@ export async function makeDesk(canvas, { still }) {
   addEventListener("pointerup", drop, true); addEventListener("pointercancel", drop, true);
 
   Object.defineProperties(api, Object.getOwnPropertyDescriptors({
-    start() { if (started) return; started = true; api.t0 = last = now(); writeAt = now() + (glide ? -.7 : .15); if (glide) prog = lead = clamp(scrollY / (at.reel.top + at.reel.h * .72)); // on phones everything is in place and the pen is already writing
+    start() { if (started) return; started = true; api.t0 = last = now(); writeAt = now() + (glide ? -.7 : .15); if (glide) prog = lead = clamp(scrollY / (at.reel.top + at.reel.h * LANDS)); // on phones everything is in place and the pen is already writing
       for (const v of [canvas, fly]) v?.classList.add("is-ready"); if (still) strokes.forEach(s => s.userData.set(1)); wake(glide ? 600 : 6000); wakeB(600); },
     rewrite() { writeAt = now(); penProp.dx = penProp.dy = 0; grips.forEach(f => f()); wake(5000); },
     key(n, s) { const u = keys[n]?.userData; if (u) { Object.assign(u, s); wake(500); } },
     main, rack, keys, notes, runner, sun, setFilm, wake, measure,
     rackTo(i) { rackGoal = i; wake(1500); }, rackDragTo(p) { rackDrag = true; rackPos = rackLead = p; wake(300); }, rackDrop() { rackDrag = false; wake(1500); }, get rackPos() { return rackPos; },
     curve(f) { runCurve = f; }, restart() { runStart = now(); },
-    rewind(sec) { rewinding = now() + sec; wakeB(sec * 1000 + 600); }, get prog() { return prog; }, get film() { return at.film; }, get reelTop() { return at.reel.top + at.reel.h * .78; }, renderer: R, scene: S, cam
+    rewind(sec) { rewinding = now() + sec; wakeB(sec * 1000 + 600); }, get prog() { return prog; }, get film() { return at.film; }, get reelTop() { return at.reel.top + at.reel.h * (LANDS + .06); }, renderer: R, scene: S, cam
   }));
   strokes.forEach(s => s.userData.set(0)); measure();
   new ResizeObserver(() => { clearTimeout(api.rt); api.rt = setTimeout(measure, 80); }).observe(document.body); addEventListener("resize", () => { clearTimeout(api.rt); api.rt = setTimeout(measure, 80); });
